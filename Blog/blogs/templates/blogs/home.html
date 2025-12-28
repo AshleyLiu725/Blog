@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 博客系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1 class="mb-4">最新博客文章</h1>
+        
+        {% if posts %}
+            {% for post in posts %}
+            <div class="blog-post">
+                <h2>
+                    <a href="{% url 'blogs:post_detail' post.pk %}" class="text-decoration-none">
+                        {{ post.title }}
+                    </a>
+                </h2>
+                <div class="post-meta">
+                    <span class="me-3">
+                        <i class="bi bi-person"></i> {{ post.owner.username }}
+                    </span>
+                    <span>
+                        <i class="bi bi-clock"></i> {{ post.date_added|date:"Y年m月d日 H:i" }}
+                    </span>
+                </div>
+                <p>{{ post.text|truncatewords:50 }}</p>
+                <div class="mt-3">
+                    <a href="{% url 'blogs:post_detail' post.pk %}" class="btn btn-primary btn-sm">
+                        阅读全文
+                    </a>
+                    {% if user == post.owner %}
+                    <a href="{% url 'blogs:edit_post' post.pk %}" class="btn btn-warning btn-sm">
+                        编辑
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <p class="mb-0">暂时还没有博客文章。{% if user.is_authenticated %}快来<a href="{% url 'blogs:new_post' %}">写一篇</a>吧！{% endif %}</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">关于本站</h5>
+            </div>
+            <div class="card-body">
+                <p>这是一个简单的博客系统，每个人都可以阅读文章，但只有注册用户才能发布和编辑自己的文章。</p>
+                {% if not user.is_authenticated %}
+                <div class="alert alert-warning">
+                    <p class="mb-0">您还没有登录。登录后可以发表文章！</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'blogs:new_post' %}" class="btn btn-success">写新文章</a>
+                    <a href="{% url 'blogs:my_posts' %}" class="btn btn-info">查看我的文章</a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">登录</a>
+                    <a href="{% url 'register' %}" class="btn btn-secondary">注册新账户</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

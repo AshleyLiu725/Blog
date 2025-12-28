@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - 博客系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="blog-post">
+            <h1 class="mb-3">{{ post.title }}</h1>
+            <div class="post-meta">
+                <span class="me-3">
+                    <strong>作者:</strong> {{ post.owner.username }}
+                </span>
+                <span>
+                    <strong>发布时间:</strong> {{ post.date_added|date:"Y年m月d日 H:i" }}
+                </span>
+            </div>
+            <div class="post-content mt-4">
+                {{ post.text|linebreaks }}
+            </div>
+            
+            <div class="mt-4">
+                {% if user == post.owner %}
+                <a href="{% url 'blogs:edit_post' post.pk %}" class="btn btn-warning">
+                    编辑文章
+                </a>
+                {% endif %}
+                <a href="{% url 'blogs:home' %}" class="btn btn-secondary">
+                    返回首页
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">作者信息</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>用户名:</strong> {{ post.owner.username }}</p>
+                <p><strong>文章总数:</strong> {{ post.owner.blogpost_set.count }}</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'blogs:home' %}" class="btn btn-primary">返回首页</a>
+                    {% if user.is_authenticated %}
+                        {% if user == post.owner %}
+                        <a href="{% url 'blogs:edit_post' post.pk %}" class="btn btn-warning">编辑文章</a>
+                        {% endif %}
+                    <a href="{% url 'blogs:new_post' %}" class="btn btn-success">写新文章</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
